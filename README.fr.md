@@ -20,6 +20,8 @@ Autocomplétion inline façon GitHub Copilot pour VS Code (le « ghost text » g
 
 ## Installation
 
+Télécharger `souffleur.vsix` depuis la [dernière release](https://github.com/raphael-thieffry/Souffleur/releases/latest), puis :
+
 ```bash
 code --install-extension souffleur.vsix
 ```

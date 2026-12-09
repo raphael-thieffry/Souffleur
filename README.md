@@ -30,6 +30,16 @@ This is a personal project and a proof of concept. It works well enough to use e
 
 ## Installation
 
+Download `souffleur.vsix` from the [latest release](https://github.com/raphael-thieffry/Souffleur/releases/latest), then:
+
+```bash
+code --install-extension souffleur.vsix
+```
+
+Or in VS Code: *Extensions* view → `…` menu → *Install from VSIX…*
+
+To build it from source instead:
+
 ```bash
 git clone https://github.com/raphael-thieffry/Souffleur.git && cd Souffleur
 npm install
