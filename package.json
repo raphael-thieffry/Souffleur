@@ -1,0 +1,260 @@
+{
+  "name": "souffleur",
+  "displayName": "Souffleur — autocomplétion Claude Haiku via le CLI claude",
+  "description": "Suggestions inline (ghost text) façon Copilot, générées par Claude Haiku à travers le binaire officiel `claude`, donc avec votre abonnement Claude.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/raphael-thieffry/Souffleur.git"
+  },
+  "homepage": "https://github.com/raphael-thieffry/Souffleur#readme",
+  "bugs": {
+    "url": "https://github.com/raphael-thieffry/Souffleur/issues"
+  },
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "autocomplete",
+    "inline completion",
+    "ghost text",
+    "claude",
+    "haiku"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "souffleur.trigger",
+        "title": "Proposer une suggestion maintenant",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.toggleAuto",
+        "title": "Activer/désactiver le déclenchement automatique",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.toggleEnabled",
+        "title": "Activer/désactiver l'extension",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.restart",
+        "title": "Redémarrer le processus claude",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.showLog",
+        "title": "Afficher les logs",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.menu",
+        "title": "Menu",
+        "category": "Souffleur"
+      },
+      {
+        "command": "souffleur.didAccept",
+        "title": "(interne) suggestion acceptée",
+        "category": "Souffleur"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "souffleur.didAccept",
+          "when": "false"
+        },
+        {
+          "command": "souffleur.menu",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "souffleur.trigger",
+        "key": "alt+\\",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "configuration": {
+      "title": "Souffleur",
+      "properties": {
+        "souffleur.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Active l'extension (suggestions automatiques et manuelles)."
+        },
+        "souffleur.autoTrigger": {
+          "type": "boolean",
+          "default": true,
+          "description": "Propose des suggestions pendant la frappe. Si désactivé, seules les demandes explicites (Alt+\\) déclenchent une requête."
+        },
+        "souffleur.model": {
+          "type": "string",
+          "default": "haiku",
+          "description": "Modèle passé à `claude --model`. L'alias `haiku` suit la dernière version de Haiku."
+        },
+        "souffleur.effort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "low",
+          "description": "Valeur de `claude --effort`. `low` empêche le modèle de « réfléchir » (thinking), ce qui est indispensable pour la latence."
+        },
+        "souffleur.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "Chemin du binaire `claude`. Vide = recherche automatique (PATH, ~/.local/bin, ~/.claude/local…)."
+        },
+        "souffleur.debounceMs": {
+          "type": "number",
+          "default": 250,
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "Délai d'inactivité de frappe avant d'envoyer une requête automatique (ms). Ne s'applique pas aux demandes explicites."
+        },
+        "souffleur.multiline": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Bloc multi-ligne sur une ligne vide ou après une ouverture de bloc, sinon fin de ligne.",
+            "Toujours autoriser plusieurs lignes (sauf au milieu d'une ligne).",
+            "Toujours une seule ligne."
+          ],
+          "default": "auto",
+          "description": "Stratégie mono/multi-ligne."
+        },
+        "souffleur.maxLines": {
+          "type": "number",
+          "default": 12,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "Nombre maximal de lignes d'une suggestion multi-ligne."
+        },
+        "souffleur.maxPrefixChars": {
+          "type": "number",
+          "default": 6000,
+          "minimum": 200,
+          "description": "Nombre de caractères avant le curseur envoyés au modèle."
+        },
+        "souffleur.maxSuffixChars": {
+          "type": "number",
+          "default": 1500,
+          "minimum": 0,
+          "description": "Nombre de caractères après le curseur envoyés au modèle (fill-in-the-middle)."
+        },
+        "souffleur.neighborSnippets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ajoute au prompt des extraits des autres fichiers ouverts, choisis par similarité de Jaccard (comme Copilot)."
+        },
+        "souffleur.maxSnippetChars": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 0,
+          "description": "Budget total (caractères) des extraits d'autres fichiers."
+        },
+        "souffleur.chainAfterAccept": {
+          "type": "boolean",
+          "default": true,
+          "description": "Après acceptation d'une suggestion complète (Tab), demande immédiatement la suite."
+        },
+        "souffleur.poolSize": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Nombre de processus `claude` gardés chauds (~200 Mo de RAM chacun)."
+        },
+        "souffleur.warmup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Au démarrage d'un processus, envoie une micro-requête pour ouvrir la connexion HTTPS et amorcer le cache de prompt."
+        },
+        "souffleur.idleShutdownMinutes": {
+          "type": "number",
+          "default": 15,
+          "minimum": 0,
+          "description": "Arrête les processus `claude` après N minutes sans requête (0 = jamais)."
+        },
+        "souffleur.disabledLanguages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "plaintext",
+            "scminput"
+          ],
+          "description": "Identifiants de langage pour lesquels aucune suggestion n'est proposée."
+        },
+        "souffleur.excludeFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/.env",
+            "**/.env.*",
+            "**/*.pem",
+            "**/*.key",
+            "**/id_rsa*",
+            "**/id_ed25519*",
+            "**/.npmrc",
+            "**/.netrc",
+            "**/secrets/**"
+          ],
+          "description": "Motifs glob de fichiers jamais envoyés au modèle : pas de suggestion dedans, et jamais utilisés comme extraits de contexte."
+        },
+        "souffleur.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Arguments supplémentaires passés au binaire `claude` (avancé)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "compile-tests": "tsc -p .",
+    "test:unit": "npm run compile-tests && node --test \"out/test/unit/**/*.test.js\"",
+    "test:integration": "npm run build && npm run compile-tests && node out/test/integration/runTest.js",
+    "test": "npm run typecheck && npm run test:unit && npm run test:integration",
+    "bench": "npm run compile-tests && node out/bench/run.js",
+    "package": "node esbuild.mjs --production && vsce package --no-dependencies --no-rewrite-relative-links --out souffleur.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "~22.20.5",
+    "@types/vscode": "~1.90.0",
+    "@vscode/test-electron": "~3.1.0",
+    "@vscode/vsce": "~4.0.0",
+    "esbuild": "~0.28.2",
+    "typescript": "~5.9.3"
+  }
+}

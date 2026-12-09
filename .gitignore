@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+*.vsix
+
+# VS Code test downloads (@vscode/test-electron)
+.vscode-test/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+
+# Local env / secrets
+.env
+.env.*
