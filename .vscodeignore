@@ -1,0 +1,14 @@
+# Only ship the bundled extension, the docs and the license.
+.vscode/**
+.vscode-test/**
+.gitignore
+src/**
+test/**
+bench/**
+out/**
+node_modules/**
+dist/**/*.map
+esbuild.mjs
+tsconfig.json
+package-lock.json
+*.vsix
